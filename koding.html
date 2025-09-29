@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Susun Kata</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+    }
+    .word-box {
+      display: inline-block;
+      padding: 10px 15px;
+      margin: 5px;
+      background-color: #f0f0f0;
+      border: 1px solid #ccc;
+      cursor: move;
+      user-select: none;
+    }
+    #drop-area {
+      min-height: 50px;
+      border: 2px dashed #aaa;
+      padding: 20px;
+      margin-top: 20px;
+    }
+    .hidden {
+      display: none;
+    }
+    #feedback {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+    button {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Susun Kata</h2>
+<p>Silakan tarik kata-kata ke area di bawah ini sesuai urutan yang benar.</p>
+
+<div id="word-container"></div>
+
+<div id="drop-area" ondrop="drop(event)" ondragover="allowDrop(event)">
+  <p>Tarik kata ke sini...</p>
+</div>
+
+<button onclick="periksaJawaban()">Periksa Jawaban</button>
+<div id="feedback"></div>
+
+<script>
+  const kataAsli = ["ila", "adhabu", "ana", "assuqi"];
+  const kataBenar = ["ana", "adhabu", "ila", "assuqi"];
+
+  // Fungsi untuk mengacak array
+  function acakArray(arr) {
+    return arr
+      .map(value => ({ value, sort: Math.random() }))
+      .sort((a, b) => a.sort - b.sort)
+      .map(({ value }) => value);
+  }
+
+  // Tampilkan kata yang diacak
+  const wordContainer = document.getElementById('word-container');
+  const kataAcak = acakArray([...kataAsli]);
+
+  kataAcak.forEach((kata, index) => {
+    const span = document.createElement('span');
+    span.textContent = kata;
+    span.className = 'word-box';
+    span.id = 'word-' + index;
+    span.draggable = true;
+    span.ondragstart = drag;
+    wordContainer.appendChild(span);
+  });
+
+  // Fungsi drag & drop
+  function allowDrop(ev) {
+    ev.preventDefault();
+  }
+
+  function drag(ev) {
+    ev.dataTransfer.setData("text", ev.target.id);
+  }
+
+  function drop(ev) {
+    ev.preventDefault();
+    const data = ev.dataTransfer.getData("text");
+    const wordEl = document.getElementById(data);
+    
+    if (wordEl) {
+      // Buat elemen baru di drop area
+      const newEl = document.createElement('span');
+      newEl.textContent = wordEl.textContent;
+      newEl.className = 'word-box';
+      newEl.dataset.kata = wordEl.textContent;
+
+      // Masukkan ke drop area
+      document.getElementById("drop-area").appendChild(newEl);
+
+      // Hilangkan kata dari sumber
+      wordEl.classList.add('hidden');
+    }
+  }
+
+  // Fungsi periksa jawaban
+  function periksaJawaban() {
+    const dropArea = document.getElementById("drop-area");
+    const droppedWords = Array.from(dropArea.querySelectorAll('span'))
+                              .map(span => span.dataset.kata);
+
+    const feedback = document.getElementById("feedback");
+
+    if (droppedWords.length !== kataBenar.length) {
+      feedback.textContent = "Silakan masukkan semua kata terlebih dahulu.";
+      feedback.style.color = "orange";
+      return;
+    }
+
+    const benar = droppedWords.every((word, i) => word === kataBenar[i]);
+
+    if (benar) {
+      feedback.textContent = "Hebat, jawaban anda benar!";
+      feedback.style.color = "green";
+    } else {
+      feedback.textContent = "Maaf, jawaban anda salah.";
+      feedback.style.color = "red";
+    }
+  }
+</script>
+
+</body>
+</html>
